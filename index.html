@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<meta name="description" content="Reza Abdollahi — software engineering and applied AI. Explore Roleboard, machine learning research at Penn State and data quality work at Erie Insurance.">
+<meta name="description" content="Reza Abdollahi — software engineering and applied AI. Explore QuoteWatch, Roleboard, machine learning research at Penn State and data quality work at Erie Insurance.">
 <meta property="og:title" content="Reza Abdollahi | Software Engineering &amp; Applied AI">
 <meta property="og:description" content="An interactive scoring demo, data quality at Erie Insurance and machine learning research at Penn State.">
 <title>Reza Abdollahi | Software Engineering &amp; Applied AI</title>
@@ -83,6 +83,17 @@ footer .links{margin-top:0}
 @media(max-width:380px){nav div{gap:10px}nav{font-size:12px}.demo small{letter-spacing:0}.demo label{gap:7px}.links{font-size:14px}.head{gap:10px}}
 @media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
 @media print{body{background:white;color:black;font-size:11pt}nav,figure,.demo,.skip{display:none}.hero,.feature,.grid,.timeline{display:block}.feature,#research{background:white;color:black}section,.hero,.timeline,.grid article{padding:12px 0}h1{font-size:42pt}h2{font-size:27pt}article,.timeline{break-inside:avoid}body *{color:black!important}.wrap{width:96%}}
+#quotewatch{margin-bottom:28px;scroll-margin-top:35px}
+#qw-options{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0}
+#qw-options button{border:1px solid var(--rule);border-radius:20px;font-size:13px;padding:7px 11px}
+#qw-options button[aria-pressed=true]{background:var(--accent);color:var(--bg)}
+#qw-plot{height:105px;display:flex;align-items:end;gap:4px;border-bottom:1px solid var(--rule)}
+#qw-plot span{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
+#qw-plot span:nth-child(n+8){background:#ffb883}
+.qw-axis,.qw-stat{display:flex;justify-content:space-between;font:11px var(--mono);color:var(--fog);margin-top:9px;gap:5px}
+.qw-stat{margin-top:22px;font-size:12px;flex-wrap:wrap}
+.qw-stat b{display:block;font:24px var(--mono);color:var(--ink);margin-bottom:4px}
+#qw-note{margin-bottom:0;min-height:4.6em}
 </style>
 </head>
 <body>
@@ -107,6 +118,45 @@ footer .links{margin-top:0}
 <div class="row band"><strong>Penn State Behrend</strong><span>Schreyer Honors Scholar</span><span>3.98 GPA</span><span>B.S. Software Engineering · May 2027</span></div>
 <section id="work">
 <div class="head"><span class="num">01 /</span><h2>Selected work</h2></div>
+<article class="feature" id="quotewatch">
+<div><span class="num">Streaming analytics &nbsp; / &nbsp; Machine learning</span>
+<h3>QuoteWatch</h3>
+<p>A 9,200 lb vehicle can pass a weight check. What if a whole feed suddenly fills up with vehicles that heavy?</p>
+<p>I built a Kafka pipeline for synthetic auto insurance quotes. Isolation Forest flags unusual records, while a distribution test catches shifts across a feed. An optional AI investigator uses summary statistics to suggest what to check next.</p>
+<div class="stack">Python · Apache Kafka · scikit-learn · SQLite · Ollama</div>
+<div class="links"><a href="https://github.com/RezaAbdollahi2002/QuoteWatch">View source ↗</a><a href="https://github.com/RezaAbdollahi2002/QuoteWatch/actions">Builds &amp; tests ↗</a></div>
+</div>
+<div class="demo">
+<h4>Vehicle weights · 400 synthetic quotes</h4>
+<p>Compare three precomputed samples from the same feed.</p>
+<div id="qw-options" role="group" aria-label="Quote scenario"><button type="button" aria-pressed="true">Normal</button><button type="button" aria-pressed="false">Heavier mix</button><button type="button" aria-pressed="false">Unit error</button></div>
+<div id="qw-plot" role="img" aria-label="Vehicle weight histogram"></div>
+<div class="qw-axis"><span>0 lb</span><span>6,000</span><span>11,000+ lb</span></div>
+<div aria-live="polite"><div class="qw-stat"><span><b id="qw-fail">0</b>Rule failures</span><span><b id="qw-ml">4</b>ML outliers</span><span><b id="qw-ks">0.038</b>KS distance</span></div>
+<p id="qw-note">The weight distribution stays close to the baseline.</p></div>
+</div></article>
+<script>
+(()=>{
+ const cases=[[[0,0,44,143,143,65,5,0,0,0,0,0],0,4,0.0383],[[0,0,33,72,95,37,3,0,78,82,0,0],0,149,0.4018],[[0,0,33,72,95,37,3,0,0,0,0,160],160,3,0.4018]]
+ const notes=['Four quotes look unusual, but the feed stays below the 0.30 drift threshold.','All 400 weights pass the rules. The cluster near 9,000 lb pushes the feed past the 0.30 drift threshold.','A unit conversion error makes 160 weights too large. The model only scores the 240 remaining quotes.']
+ const buttons=document.querySelectorAll('#qw-options button')
+ function show(i){
+  const [bins,fail,ml,ks]=cases[i]
+  buttons.forEach((b,j)=>b.setAttribute('aria-pressed',String(i===j)))
+  const plot=document.getElementById('qw-plot')
+  plot.replaceChildren(...bins.map((n,j)=>{
+   const bar=document.createElement('span')
+   bar.style.height=n/1.6+'%'
+   bar.title=n+' quotes · '+j*1000+(j===11?'+':'–'+(j*1000+999))+' lb'
+   return bar
+  }))
+  plot.setAttribute('aria-label',buttons[i].textContent+' vehicle counts in 1,000 lb bins from zero, last bin includes overflow: '+bins.join(', '))
+  for(const [name,value] of Object.entries({fail,ml,ks:ks.toFixed(3),note:notes[i]}))document.getElementById('qw-'+name).textContent=value
+ }
+ buttons.forEach((b,i)=>b.addEventListener('click',()=>show(i)))
+ show(0)
+})()
+</script>
 <article class="feature">
 <div>
 <span class="num">Featured project &nbsp; / &nbsp; Applied AI</span>
